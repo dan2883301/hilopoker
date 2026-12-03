@@ -955,7 +955,7 @@
         <li>A fourth card is dealt down. Everybody then <b>flips one of their four cards face up</b>, then a betting round.</li>
         <li>A fifth card down, flip one more of your down cards up, then a betting round.</li>
         <li>A sixth card down, flip one more up, then a betting round. Now everybody has six cards: four up and two down.</li>
-        <li><b>Buy a card.</b> Every player still in may pay <b>$4</b> into the pot to trade away one of their six cards for a new one. The new card comes the same way as the one you gave up: trade a face-up card and you get a face-up card, trade a face-down card and you get a face-down card. A traded face-up card goes in the dead cards (everybody saw it); a traded face-down card is gone and nobody sees it. You always keep six cards, three up and three down. Nobody has to buy.</li>
+        <li><b>Buy a card.</b> Every player still in may pay <b>$4</b> into the pot to trade away one of their six cards for a new one. The new card comes the same way as the one you gave up: trade a face-up card and you get a face-up card, trade a face-down card and you get a face-down card. A traded face-up card goes in the dead cards (everybody saw it); a traded face-down card is gone and nobody sees it. You always keep six cards, four up and two down. Nobody has to buy.</li>
         <li>Then one more betting round, and the showdown.</li>
         <li><b>The declare.</b> Your hand is the best five of your six cards. Everyone puts a hand down face down, in their own time. Once all are down, they turn up together: high, low, or both. Highs play against highs, lows against lows, and the pot splits. Declare both and you must win both, or you forfeit the whole thing to the next-best high and low.</li>
         <li><b>Low hands.</b> By default any five cards can be a low: a hand with no pair beats one pair, which beats two pair, and so on, and lower cards win within each. If you set a limit on the main menu (9, 8 or 7 or better), a low needs five cards of different rank, no pairs, all at or under that limit. If nobody has a low that counts, high takes the whole pot.</li>
@@ -2870,6 +2870,9 @@ function render(){
         }
       });
     }
+    /* numbers the phone file's CSS uses to overlap face-down cards by half of a card even when the cards shrink to fit (7-card seats) */
+    { const kids=[...h.children]; const nB=kids.filter((x,j)=>x.classList.contains("back") && j>0 && kids[j-1].classList.contains("back")).length;
+      h.style.setProperty("--nk", String(Math.max(1, kids.length - 0.5*nB))); h.style.setProperty("--gh", (1.5*Math.max(0,kids.length-1) - 1.5*nB) + "px"); }
     /* Sideways phone, data-m-declare="dimmed" or "hidden": once you declare, the hand picture (then the gold HIGH/LOW/BOTH chip) sits over your cards
        inside your own seat, and the cards dim or vanish until the chip goes away. "current" (and desktop) keeps the pictures floating on the table. */
     if (declareInSeat && G.declarePhase && p.declared && !p.folded){
@@ -2926,13 +2929,15 @@ function render(){
 
     if (!isCommunityFamily(G.game) && G.coachMode && !p.folded && !isMe && upCards(p).length>=2){
       const up = upCards(p);
-      const toCome = p.traded ? 0 : Math.max(0, (isStudFamily(G.game)?(G.game==="polish"?3:4):5)-up.length);
+      const toCome = p.traded ? 0 : Math.max(0, (isStudFamily(G.game)?4:5)-up.length);
       const info = possibleCategories(up, toCome);
       const hint=document.createElement("div"); hint.className="hint";
       hint.innerHTML = "Showing: <b>" + info.made + "</b>" +
         (info.reach.length ? "<br>Could reach: " + info.reach.join(", ") : "");
       d.appendChild(hint);
     }
+    /* in-seat declare pictures/chips: the "declared ..." line and the hand description under the cards stay hidden (but keep their room) until the chips are gone */
+    if (declareInSeat && G.declarePhase) d.querySelectorAll(".status,.shown-hand").forEach(x=>x.classList.add("dm-hide"));
     seatBetChips(d, p, mobile ? null : seatPos(i, G.players.length), mobile);
     seats.appendChild(d);
   });
